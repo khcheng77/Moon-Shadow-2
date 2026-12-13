@@ -10,7 +10,8 @@
 
 | 項目 | 位置 |
 | --- | --- |
-| 第二代儲存庫 | （新儲存庫，開好後填入） |
+| 第二代儲存庫 | https://github.com/khcheng77/Moon-Shadow-2 （main 分支） |
+| 公開網址 | https://khcheng77.github.io/Moon-Shadow-2/ （Pages 開啟後） |
 | 第一代儲存庫 | https://github.com/khcheng77/Moon-shadow- （維持不動） |
 | 部署方式 | GitHub Pages，Deploy from a branch（main / root） |
 
