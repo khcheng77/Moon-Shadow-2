@@ -21,6 +21,7 @@ index.html        整個遊戲（HTML + CSS + JS，約 1000 行）
 atlas.webp        主角圖集（同第一代）
 fan.webp          地面小怪圖集（同第一代）
 press.webp        空中記者／最終魔王圖集（同第一代）
+ally.webp         川普圖集 640x640，2x2：0 驚訝、1 疑問、2 生氣、3 開心（使用者提供）
 tools/make_atlas.py  切圖集工具（同第一代）
 ```
 
@@ -44,7 +45,7 @@ Three.js 用 cdnjs 的 r128，沒有建置流程。圖集與姿勢對照、方�
 - 發光物體位置：入口一個、高台上最多兩個、存檔點後一個；頭目戰中子彈打完會每 6 秒在場上補一個
 - 關卡：1 雪夜紐約、2 倫敦鐘塔、3 巴黎鐵塔、4 東京霓虹、5 瘋狂實驗室、6 聖誕決戰（變異老闆）
 - 過關改成「解救城市」★ 1–5；關卡密碼 SNOW(2) BELL(3) GIFT(4) CANDY(5) SANTA(6)
-- 川普對話框只畫剪影（金色髮型輪廓＋紅領帶），不畫臉
+- 川普用使用者提供的四種表情圖（ally.webp）。對話台詞用 `'ally:表情'` 指定表情（surprise／question／angry／happy），對話框裁上半身，開場與結局用全身
 - 存檔鍵 `moonstep2.progress`、開場看過的鍵 `moonstep2.intro`，不會和第一代互相蓋掉
 
 ## 7. 程式結構（和第一代的差異）
@@ -52,7 +53,7 @@ Three.js 用 cdnjs 的 r128，沒有建置流程。圖集與姿勢對照、方�
 | 區段 | 第二代新增或改動 |
 | --- | --- |
 | 常數 | `ALLY` 協助角色名稱；`LEVELS` 加 `theme`（背景）與 `snow`；`genLevel()` 現在產生第 1–5 關，並回傳 `picks`（發光物體）與變異敵人（spawn 類型前面加 `m`，例如 `mshadow`、`meye`，比例 `.1+.1*關卡`） |
-| 暫代素材 | `drawBg(theme)` 六種背景；`drawSnow` 落雪圖層 `snowL`；`drawGlow` 發光物體、`drawBullet` 子彈、`drawPotionOrb` 藥水彈、`drawAura` 變異綠光、`drawBottle` 藥水瓶、`allyPortrait()` 剪影頭像 |
+| 暫代素材 | `drawBg(theme)` 六種背景；`drawSnow` 落雪圖層 `snowL`；`drawGlow` 發光物體、`drawBullet` 子彈、`drawPotionOrb` 藥水彈、`drawAura` 變異綠光、`drawBottle` 藥水瓶 |
 | 輸入 | `K.gun`，鍵盤 I，手機 `#tGun`「槍」 |
 | 神奇發光物體 | `addPick()`、`updPicks()`；玩家 `ammo`、`got`、`gunCd` |
 | 敵人 | `spawn()` 支援 `m` 前綴；變異版有 `mut`、`aura`（掛在 mesh 底下的子物件）、`S` 尺寸、`oy` 高度偏移。變異小怪會撲擊（`lunge`），變異記者射三發 `potion` |
@@ -63,7 +64,7 @@ Three.js 用 cdnjs 的 r128，沒有建置流程。圖集與姿勢對照、方�
 ## 8. 已知限制
 
 - 頭目（第 1–5 關）還是同一套外型與招式，只換名字和顏色
-- 沒有瘋狂科學家的角色圖；第六關魔王仍是放大的記者圖
+- 沒有瘋狂科學家的角色圖；川普目前只出現在對話、開場與結局，不在關卡裡；第六關魔王仍是放大的記者圖
 - 角色每個動作只有一格圖
 - 公開發布：開場與對話用了 Michael 和川普兩位真實人物的名字。川普的名稱集中在 `ALLY` 常數，改一行就能換成代稱；Michael 的名字寫在 `SCENES` 字幕裡
 

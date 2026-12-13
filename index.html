@@ -145,7 +145,7 @@ h2{font-size:clamp(26px,5vw,36px);line-height:1.1;margin:0 0 8px;font-weight:900
 <div class="panel" id="pPause"><div class="card solo"><h2>暫停</h2><p class="sub" id="pauseCode"></p><div class="row"><button class="big" id="bResume">繼續</button><button class="big alt" id="bQuit">回標題</button></div></div></div>
 <div class="panel" id="pOver"><div class="card solo"><h2>舞台暫時失守</h2><p class="sub" id="overTxt"></p><div class="row"><button class="big" id="bRetry">從存檔點重來</button><button class="big alt" id="bRestart">從這一關開頭開始</button><button class="big alt" id="bOverQuit">回標題</button></div></div></div>
 <div class="panel" id="pNote"><div class="card solo"><div id="noteRow"></div><h2>這座城市安全了！</h2><p class="sub" id="noteTxt"></p><p class="sub" id="noteCode"></p><div class="row"><button class="big" id="bNext">前往下一關</button><button class="big alt" id="bNoteQuit">回標題</button></div></div></div>
-<div class="panel" id="pWin"><div class="card solo"><img id="winImg" alt="" style="max-height:34vh"><h2>聖誕快樂！</h2><p class="sub">變異藥水全部失效，老闆的手下恢復原狀。麥克的歌曲回到了聖誕夜的舞台上。</p><p class="sub" id="winTxt"></p><div class="row"><button class="big" id="bAgain">回標題</button></div></div></div>
+<div class="panel" id="pWin"><div class="card solo"><div style="display:flex;justify-content:center;gap:8px"><img id="winImg" alt="" style="max-height:34vh;width:auto"><img id="winAlly" alt="" style="max-height:34vh;width:auto"></div><h2>聖誕快樂！</h2><p class="sub">變異藥水全部失效，老闆的手下恢復原狀。麥克的歌曲回到了聖誕夜的舞台上。</p><p class="sub" id="winTxt"></p><div class="row"><button class="big" id="bAgain">回標題</button></div></div></div>
 <style>
 #noteRow{display:flex;justify-content:center;gap:10px;margin-bottom:14px}
 .slot{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:900;border:2px solid #ffffff30;color:#ffffff30;background:#ffffff08}
@@ -375,15 +375,6 @@ function drawBottle(){
   const [c,g]=ctx2(48,72);g.fillStyle='#cfffd0aa';g.fillRect(18,2,12,16);g.fillStyle='#8a5a2a';g.fillRect(17,0,14,6);
   g.beginPath();g.moveTo(18,18);g.lineTo(6,40);g.quadraticCurveTo(0,70,24,70);g.quadraticCurveTo(48,70,42,40);g.lineTo(30,18);g.fillStyle='#cfffd066';g.fill();
   g.shadowColor='#5dff6a';g.shadowBlur=14;g.fillStyle='#5dff6a';g.beginPath();g.moveTo(8,44);g.quadraticCurveTo(2,68,24,68);g.quadraticCurveTo(46,68,40,44);g.fill();return texOf(c);
-}
-function allyPortrait(){// 只畫剪影，不畫臉
-  const [c,g]=ctx2(200,200);const rg=g.createRadialGradient(100,90,10,100,100,100);rg.addColorStop(0,'#ffe9a088');rg.addColorStop(1,'#ffe9a000');g.fillStyle=rg;g.fillRect(0,0,200,200);
-  g.fillStyle='#1a1424';g.shadowColor='#ffd166';g.shadowBlur=18;
-  g.beginPath();g.ellipse(100,70,32,38,0,0,7);g.fill();
-  g.beginPath();g.moveTo(30,200);g.quadraticCurveTo(36,120,100,112);g.quadraticCurveTo(164,120,170,200);g.fill();
-  g.shadowBlur=0;g.fillStyle='#ffe066';g.beginPath();g.ellipse(100,40,36,14,0,3.14,0);g.fill();// 金色髮型輪廓
-  g.fillStyle='#d21f3c';g.beginPath();g.moveTo(94,118);g.lineTo(106,118);g.lineTo(110,170);g.lineTo(100,182);g.lineTo(90,170);g.fill();
-  return c.toDataURL();
 }
 function drawShadow(){
   const [c,g]=ctx2(160,180);
@@ -858,17 +849,18 @@ function startRun(fromCheck){
 const GUNKEY=coarse?'按「槍」':'按 I';
 const STORY={
   1:[['mj','老闆又回來了。他收買了瘋狂科學家，拿到變異藥水，手下全都變強了。'],
-     ['ally','別擔心，麥克。我已經用神奇的力量，把發光物體撒到世界各地了。'],
-     ['ally',`只要碰到發光物體，你就會拿到靈魂專用的手槍。${GUNKEY}開槍！`],
+     ['ally:surprise','什麼？變異藥水？！'],
+     ['ally:happy','別擔心，麥克。我已經用神奇的力量，把發光物體撒到世界各地了。'],
+     ['ally:happy',`只要碰到發光物體，你就會拿到靈魂專用的手槍。${GUNKEY}開槍！`],
      ['mj','謝了！聖誕夜結束之前，我一定把歌曲搶回來。']],
-  2:[['ally','下一站是倫敦。鐘塔附近的高台上也有發光物體，記得跳上去拿。'],['mj','子彈不夠的話，就靠音符。']],
-  3:[['ally','巴黎的手下喝了更多藥水。身上冒綠光的傢伙特別硬，也跑得特別快。'],['mj','那就用手槍對付牠們。']],
-  4:[['ally','東京的變異記者一次會射三發綠色藥水彈，跳起來或後仰閃避！'],['mj','抓準時機後仰，還能集滿節奏值。']],
-  5:[['ally','瘋狂科學家的實驗室就在前面。變異藥水全都是在這裡做出來的。'],['mj','把這裡停掉，老闆就沒有藥水可以用了。']],
+  2:[['ally:question','倫敦的發光物體撒到哪裡去了？好像在鐘塔附近的高台上，記得跳上去拿。'],['mj','子彈不夠的話，就靠音符。']],
+  3:[['ally:angry','巴黎的手下喝了更多藥水！身上冒綠光的傢伙特別硬，也跑得特別快。'],['mj','那就用手槍對付牠們。']],
+  4:[['ally:surprise','東京的變異記者一次會射三發綠色藥水彈，跳起來或後仰閃避！'],['mj','抓準時機後仰，還能集滿節奏值。']],
+  5:[['ally:angry','瘋狂科學家的實驗室就在前面。變異藥水全都是在這裡做出來的。'],['mj','把這裡停掉，老闆就沒有藥水可以用了。']],
   6:[['boss','你竟然一路追到這裡！就算你有那把槍，我手上還有最後一瓶變異藥水！'],['mj','聖誕夜的音樂，不會讓給你。'],['boss','那就來吧！']]
 };
 let talkTimer=null,talkFull='',talkDone=false,talkQ=[],talkEnd=null;const seenTalk={};
-function speaker(k){return k==='mj'?['麥克',IMG.idle]:k==='ally'?[ALLY,IMG.ally]:['變異老闆',IMG.press];}
+function speaker(k){const [who,face]=k.split(':');return who==='mj'?['麥克',IMG.idle]:who==='ally'?[ALLY,IMG['allyF_'+(face||'happy')]]:['變異老闆',IMG.press];}
 function runTalk(lines,done){state='talk';talkQ=lines.slice();talkEnd=done;nextLine();}
 function nextLine(){
   if(state!=='talk')return;
@@ -925,8 +917,8 @@ const SCENES=[
   {t:'這件事情發生在 2026 年的聖誕節……',d:4400,bg:'radial-gradient(circle at 50% 30%,#1a2a5a,#05030c 70%)',h:()=>flakes(80)+'<div class="yr">2026</div><div class="ttl" style="top:72%;animation-delay:1.4s;font-size:clamp(22px,4vw,34px)">12 月 25 日</div>'},
   {t:'邪惡記者公司的老闆不服輸，還想繼續搶奪 Michael 的歌曲。',d:5000,bg:'linear-gradient(#1a0d2a,#05030c)',h:()=>flakes(40)+Array.from({length:12},(_,i)=>{const w=6+Math.random()*6,h=20+Math.random()*40;return `<div class="bld" style="left:${i*8.5}%;width:${w}%;height:${h}%">${Array.from({length:8},()=>`<i style="left:${10+Math.random()*75}%;top:${5+Math.random()*85}%"></i>`).join('')}</div>`;}).join('')+'<div class="tower"><div class="sign">EVIL NEWS</div></div>'+`<img class="bossI" style="left:42%;bottom:6%" src="${IMG.press}" alt="">`},
   {t:'他拿錢收買了邪惡的瘋狂科學家，得到了一些變異藥水。',d:5400,bg:'radial-gradient(circle at 50% 60%,#0e3a1e,#05030c 70%)',h:()=>`<img class="bossI" style="left:26%" src="${IMG.press}" alt="">`+Array.from({length:10},(_,i)=>`<span class="cash" style="left:${18+Math.random()*16}%;top:${30+Math.random()*30}%;--dx:${30+Math.random()*10}vw;--dy:${(Math.random()-.5)*10}vh;animation-delay:${i*.22}s">$</span>`).join('')+[56,68,80].map((x,i)=>`<div class="flask" style="left:${x}%;animation-delay:${1+i*.3}s"></div>`).join('')},
-  {t:`Michael 為了阻止他，去找${ALLY}求助。`,d:4800,bg:'radial-gradient(ellipse at 50% 100%,#2a1840,#05030c 70%)',h:()=>`<div class="spot" style="left:30%"></div><img class="hero" style="left:30%" src="${IMG.idle}" alt=""><img class="ally" src="${IMG.ally}" alt="">`},
-  {t:`${ALLY}用神奇的力量，把神奇的發光物體散播到世界各地。`,d:5200,bg:'radial-gradient(circle,#0a1a3a,#05030c 70%)',h:()=>flakes(30)+'<div class="globe">'+Array.from({length:9},(_,i)=>`<i style="left:${15+Math.random()*65}%;top:${15+Math.random()*65}%;animation-delay:${.6+i*.35}s"></i>`).join('')+'</div>'},
+  {t:`Michael 為了阻止他，去找${ALLY}求助。`,d:4800,bg:'radial-gradient(ellipse at 50% 100%,#2a1840,#05030c 70%)',h:()=>`<div class="spot" style="left:30%"></div><img class="hero" style="left:30%" src="${IMG.idle}" alt=""><img class="ally" src="${IMG.ally_surprise}" alt="">`},
+  {t:`${ALLY}用神奇的力量，把神奇的發光物體散播到世界各地。`,d:5200,bg:'radial-gradient(circle,#0a1a3a,#05030c 70%)',h:()=>flakes(30)+`<img class="ally" style="right:4%;height:46%" src="${IMG.ally_happy}" alt="">`+'<div class="globe">'+Array.from({length:9},(_,i)=>`<i style="left:${15+Math.random()*65}%;top:${15+Math.random()*65}%;animation-delay:${.6+i*.35}s"></i>`).join('')+'</div>'},
   {t:'只要碰到發光物體，Michael 就能拿到靈魂專用的手槍！',d:6200,bg:'radial-gradient(ellipse at 50% 100%,#2a1840,#05030c 70%)',h:()=>flakes(50)+`<div class="spot"></div><div class="gl"></div><img class="hero" id="iHero" src="${IMG.idle}" alt=""><div class="ttl">月影舞步 2</div>`,after:()=>setTimeout(()=>{const h=$('#iHero');if(h)h.src=IMG.win;},2200)}
 ];
 let iIdx=-1,iTimer=null,iType=null,iFull='',iTyping=false;
@@ -983,10 +975,13 @@ new THREE.TextureLoader().load('atlas.webp',t=>{
   new THREE.TextureLoader().load('press.webp',q=>{q.magFilter=THREE.LinearFilter;q.minFilter=THREE.LinearFilter;q.generateMipmaps=false;pressTex=q;
   const crop=(img,x,y,w,h)=>{const [c,g]=ctx2(w,h);g.drawImage(img,x,y,w,h,0,0,w,h);return c.toDataURL();};
   IMG.idle=crop(t.image,0,0,320,320);IMG.win=crop(t.image,960,0,320,320);IMG.fan=crop(f.image,0,0,320,320);IMG.press=crop(q.image,0,0,320,320);
-  IMG.ally=allyPortrait();$('#talkImg').src=IMG.press;
+  new THREE.TextureLoader().load('ally.webp',al=>{
+  ['surprise','question','angry','happy'].forEach((k,i)=>{const x=(i%2)*320,y=Math.floor(i/2)*320;IMG['ally_'+k]=crop(al.image,x,y,320,320);IMG['allyF_'+k]=crop(al.image,x+40,y,240,240);});
+  $('#winAlly').src=IMG.ally_happy;$('#talkImg').src=IMG.press;
   build();loadLevel(1);player=newPlayer(120);camX=480;updHud();refreshTitle();requestAnimationFrame(loop);
   let seen=false;try{seen=sessionStorage.getItem('moonstep2.intro')==='1';sessionStorage.setItem('moonstep2.intro','1');}catch(e){}
   if(!seen)playIntro();
+  });
   });
   });
 });
