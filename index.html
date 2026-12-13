@@ -628,6 +628,14 @@ function eBox(e){return {x0:e.x-e.w,x1:e.x+e.w,y0:e.y,y1:e.y+e.h};}
 function killEnt(e,quiet){
   if((e.type==='shadow'||e.type==='eye')&&!quiet){e.dying=e.type==='eye'?1.1:.9;e.vy=0;fanFrame(e.m.material.map,3);e.m.material.color.set('#ffffff');if(e.aura)e.aura.visible=false;}else{e.dead=true;scene.remove(e.m);}if(!quiet){stats.kills++;sfx.kill();burst(e.x,e.y+e.h/2,e.mut?'#7dff6a':'#b46cff',e.mut?20:12);addRhythm(e.mut?10:6);}
 }
+// 敵人碰到玩家：受傷（無敵中不扣血），並把玩家推開、敵人往後彈，不會黏在身上
+function touchPlayer(e){
+  const p=player;if(p.dead)return;hurtPlayer(e.x);
+  const d=p.x>=e.x?1:-1,gap=e.w+30,nx=e.x+d*gap;
+  if(!p.ground||groundAt(nx))p.x=nx;// 推開後腳下還有地面才直接移位，避免被推進坑
+  if(p.dashT<=0)p.vx=d*300;
+  e.lunge=0;if(e.type==='shadow'){e.hitT=Math.max(e.hitT,.3);e.kb=-d*320;}else{e.x-=d*40;e.hitT=Math.max(e.hitT,.3);}
+}
 function updEnts(dt){
   const p=player;
   for(const e of ents){if(e.dead)continue;
@@ -641,10 +649,10 @@ function updEnts(dt){
       else if(near&&!p.dead){e.face=Math.sign(dx)||1;
         // 變異小怪：靠近時會短暫加速撲過來
         if(e.mut){e.lcd-=dt;if(e.lunge<=0&&e.lcd<=0&&Math.abs(dx)<320){e.lunge=.45;e.lcd=2.4*diff.cd;pop(e.x,e.y+e.h+40,'吼！','#9dff8a');}}
-        const sp=(e.lunge>0?420:Math.abs(dx)<240?150:95)*diff.spd*(e.mut?1.3:1);e.lunge-=dt;const nx=e.x+e.face*sp*dt;if(groundAt(nx+e.face*40)){e.x=nx;moving=true;}}
+        const sp=(e.lunge>0?420:Math.abs(dx)<240?150:95)*diff.spd*(e.mut?1.3:1);e.lunge-=dt;const nx=e.x+e.face*sp*dt;if(Math.abs(p.x-nx)>e.w+34&&groundAt(nx+e.face*40)){e.x=nx;moving=true;}}
       fanFrame(e.m.material.map,e.hitT>0?2:moving?1:0);
       e.m.position.set(e.x,e.y+e.oy+Math.sin(e.t*5)*4,0);e.m.scale.x=e.S*(e.face<0?1:-1);e.m.rotation.z=moving?Math.sin(e.t*6)*.04:0;
-      if(overlap(eBox(e),pBox(p)))hurtPlayer(e.x);
+      if(overlap(eBox(e),pBox(p)))touchPlayer(e);
     }else if(e.type==='eye'){
       e.y=e.y0+Math.sin(e.t*2)*24;e.cd-=dt;e.hitT-=dt;e.atkT-=dt;
       if(near&&!p.dead&&e.hitT<=0&&Math.abs(dx)>420){const nx=e.x+Math.sign(dx)*60*diff.spd*dt;e.x=nx;}
@@ -654,7 +662,7 @@ function updEnts(dt){
         else enemyShot(e.x+sx*70,oy,sx*330*diff.spd,vy,true);}
       fanFrame(e.m.material.map,e.hitT>0?2:e.atkT>0?1:0);
       e.m.position.set(e.x+(e.atkT>0?Math.sign(dx)*Math.sin(e.atkT*7)*14:0),e.y+e.oy,0);e.m.scale.x=e.S*(dx<0?1:-1);
-      if(overlap(eBox(e),pBox(p)))hurtPlayer(e.x);
+      if(overlap(eBox(e),pBox(p)))touchPlayer(e);
     }
     e.m.material.color.set(e.flash>0?'#ff8080':e.base);if(e.aura)e.aura.material.opacity=.7+Math.sin(e.t*8)*.3;
   }
